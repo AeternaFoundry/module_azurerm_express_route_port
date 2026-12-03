@@ -59,6 +59,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_ports : (
+        can(regex("^[^\\W_]([\\w-.]{0,78}[\\w])?$", v.name))
+      )
+    ])
+    error_message = ""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_ports : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -83,6 +91,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_ports : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_ports : (
         length(v.peering_location) > 0
       )
     ])
@@ -99,11 +115,35 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.express_route_ports : (
+        contains(["Dot1Q", "QinQ"], v.encapsulation)
+      )
+    ])
+    error_message = "must be one of: Dot1Q, QinQ"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_ports : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_ports : (
+        v.billing_type == null || (contains(["MeteredData", "UnlimitedData"], v.billing_type))
+      )
+    ])
+    error_message = "must be one of: MeteredData, UnlimitedData"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.express_route_ports : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
