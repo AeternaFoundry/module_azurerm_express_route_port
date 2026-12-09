@@ -26,6 +26,11 @@ Optional:
         - macsec_cipher (optional)
         - macsec_ckn_keyvault_secret_id (optional)
         - macsec_sci_enabled (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -55,6 +60,12 @@ EOT
       macsec_ckn_keyvault_secret_id = optional(string)
       macsec_sci_enabled            = optional(bool)
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -62,7 +73,7 @@ EOT
         can(regex("^[^\\W_]([\\w-.]{0,78}[\\w])?$", v.name))
       )
     ])
-    error_message = ""
+    error_message = "must match ^[^\\W_]([\\w-.]{0,78}[\\w])?$"
   }
   validation {
     condition = alltrue([

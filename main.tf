@@ -39,5 +39,15 @@ resource "azurerm_express_route_port" "express_route_ports" {
       macsec_sci_enabled            = link2.value.macsec_sci_enabled
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
